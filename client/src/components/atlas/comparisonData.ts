@@ -65,6 +65,45 @@ const QUALITATIVE_SCALE: Record<string, number> = {
   extrema: 6,
 };
 
+// Escalas parciais por campo; não transferir termos entre atributos.
+// Ataque/Defesa usam somente a relação comum documentada: Multiversal < Infinito < Transcendente.
+// Ômega não é promovido nesses atributos sem uma relação específica; Status Existencial tem regra própria abaixo.
+// Fontes: https://liberproeliis.fandom.com/pt-br/wiki/Sistema_Hier%C3%A1rquico
+//         https://liberproeliis.fandom.com/wiki/Tiering_System
+const COMBAT_POWER_SCALE: Record<string, number> = {
+  multiversal: 1,
+  infinito: 2,
+  infinita: 2,
+  transcendente: 3,
+};
+
+// Força de elevação: a página define força Universal finita abaixo de força Infinita.
+// Fonte: https://liberproeliis.fandom.com/pt-br/wiki/For%C3%A7a_de_Eleva%C3%A7%C3%A3o
+const LIFTING_STRENGTH_SCALE: Record<string, number> = {
+  universal: 0,
+  infinito: 1,
+  infinita: 1,
+};
+
+// Apenas as faixas físicas ordenadas pelo artigo de Velocidade; Infinita, Onipresença e N.A. ficam fora.
+// Fonte: https://liberproeliis.fandom.com/pt-br/wiki/Velocidade
+const PHYSICAL_SPEED_SCALE: Record<string, number> = {
+  subumana: 0,
+  humana: 1,
+  "humana atletica": 2,
+  "pico humano": 3,
+  "apice humano": 3,
+  "sobre-humana": 4,
+  subsonica: 5,
+  transonica: 6,
+  supersonica: 7,
+  hipersonica: 8,
+  relativistica: 9,
+  "velocidade da luz": 10,
+  "mais rapido que a luz": 11,
+  "mais rapida que a luz": 11,
+};
+
 function mentalOmniscienceRank(value: string): number | null {
   const normalized = normalizeSearch(value).trim().replace(/[.!]/g, " ").replace(/\s+/g, " ");
   const match = /\b(?:onisciencia|onisciente)\b/.exec(normalized);
@@ -79,12 +118,40 @@ function mentalOmniscienceRank(value: string): number | null {
 
 function comparableRank(value: unknown, group: string, label: string): number | null {
   if (typeof value !== "string") return null;
-  const normalized = normalizeSearch(value).trim().replace(/[.!]/g, "").replace(/\s+/g, " ");
-  if (group === "MENTALIDADE" && normalizeSearch(label).trim() === "inteligencia") {
+  const normalized = normalizeSearch(value).trim().replace(/[.!]/g, " ").replace(/\s+/g, " ");
+  const field = normalizeSearch(label).trim();
+  const prefixRank = (scale: Record<string, number>) => {
+    const term = Object.keys(scale).sort((a, b) => b.length - a.length).find((candidate) => {
+      if (!normalized.startsWith(candidate)) return false;
+      const next = normalized[candidate.length];
+      return next === undefined || " ([,|;:.-".includes(next);
+    });
+    return term === undefined ? null : scale[term];
+  };
+
+  if (group === "COMBATE" && (field === "ataque" || field === "defesa")) {
+    const rank = prefixRank(COMBAT_POWER_SCALE);
+    if (rank !== null) return rank;
+  }
+  if (group === "COMBATE" && field === "forca") {
+    const rank = prefixRank(LIFTING_STRENGTH_SCALE);
+    if (rank !== null) return rank;
+  }
+  if (group === "COMBATE" && field === "velocidade") {
+    const rank = prefixRank(PHYSICAL_SPEED_SCALE);
+    if (rank !== null) return rank;
+  }
+  if (group === "COMBATE" && field === "status existencial") {
+    // Status is not a universal ladder; only the explicit base Transcendente -> apex Omega relation is used.
+    const rank = prefixRank({ transcendente: 0, omega: 1 });
+    if (rank !== null) return rank;
+  }
+  if (group === "MENTALIDADE" && field === "inteligencia") {
     const omniscience = mentalOmniscienceRank(value);
     if (omniscience !== null) return omniscience;
   }
-  return Object.prototype.hasOwnProperty.call(QUALITATIVE_SCALE, normalized) ? QUALITATIVE_SCALE[normalized] : null;
+  const exactNormalized = normalized.replace(/[.!]/g, "").trim();
+  return Object.prototype.hasOwnProperty.call(QUALITATIVE_SCALE, exactNormalized) ? QUALITATIVE_SCALE[exactNormalized] : null;
 }
 
 function determineAdvantage(first: unknown, second: unknown, group: string, label: string): "first" | "second" | null {

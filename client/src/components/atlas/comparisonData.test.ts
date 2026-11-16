@@ -55,4 +55,57 @@ describe("buildComparisonRows", () => {
 
     expect(rows.find((row) => row.label === "Inteligência")).toMatchObject({ advantage: null });
   });
+
+  it("aplica a hierarquia de ataque de forma dinâmica para qualquer dupla", () => {
+    const first = character("transcendente", { combat: { Ataque: "Transcendente (em sua manifestação mais elevada)" } });
+    const second = character("multiversal", { combat: { Ataque: "Multiversal em seu auge" } });
+    const rows = buildComparisonRows(first, second);
+
+    expect(rows.find((row) => row.label === "Ataque")).toMatchObject({ advantage: "first" });
+  });
+
+  it("aplica a mesma escala de classes à Defesa sem equiparar termos não definidos", () => {
+    const first = character("infinita", { combat: { Defesa: "Infinita, equivalente ao ataque" } });
+    const second = character("multiversal", { combat: { Defesa: "Multiversal com magia e proteção" } });
+    const rows = buildComparisonRows(first, second);
+    const incomparable = buildComparisonRows(
+      character("unlimited", { combat: { Defesa: "Ilimitada" } }),
+      character("unrestricted", { combat: { Defesa: "Irrestrita" } }),
+    );
+    const omegaVsTranscendent = buildComparisonRows(
+      character("omega", { combat: { Defesa: "Ômega" } }),
+      character("transcendente", { combat: { Defesa: "Transcendente" } }),
+    );
+
+    expect(rows.find((row) => row.label === "Defesa")).toMatchObject({ advantage: "first" });
+    expect(incomparable.find((row) => row.label === "Defesa")).toMatchObject({ advantage: null });
+    expect(omegaVsTranscendent.find((row) => row.label === "Defesa")).toMatchObject({ advantage: null });
+  });
+
+  it("usa só as relações de força de elevação e velocidade física que têm escala definida", () => {
+    const first = character("a", { combat: { Força: "Infinita", Velocidade: "Mais rápido que a luz" } });
+    const second = character("b", { combat: { Força: "Universal", Velocidade: "Supersônica" } });
+    const rows = buildComparisonRows(first, second);
+
+    expect(rows.find((row) => row.label === "Força")).toMatchObject({ advantage: "first" });
+    expect(rows.find((row) => row.label === "Velocidade")).toMatchObject({ advantage: "first" });
+  });
+
+  it("marca Ômega acima de Transcendente apenas no Status Existencial", () => {
+    const omega = character("omega", { combat: { "Status Existencial": "Ômega (autoridade autoral)" } });
+    const transcendent = character("transcendente", { combat: { "Status Existencial": "Transcendente (em pleno poder)" } });
+    const rows = buildComparisonRows(omega, transcendent);
+
+    expect(rows.find((row) => row.label === "Status Existencial")).toMatchObject({ advantage: "first" });
+  });
+
+  it("não importa tiers para Alcance, Vigor, Dimensionalidade ou velocidade não aplicável/infinita", () => {
+    const first = character("a", { combat: { Alcance: "Transcendente", Vigor: "Ilimitado", Dimensionalidade: "Inaplicável", Velocidade: "Infinita" } });
+    const second = character("b", { combat: { Alcance: "Multiversal", Vigor: "Alto", Dimensionalidade: "4D", Velocidade: "Onipresença" } });
+    const rows = buildComparisonRows(first, second);
+
+    for (const label of ["Alcance", "Vigor", "Dimensionalidade", "Velocidade"]) {
+      expect(rows.find((row) => row.label === label)).toMatchObject({ advantage: null });
+    }
+  });
 });
