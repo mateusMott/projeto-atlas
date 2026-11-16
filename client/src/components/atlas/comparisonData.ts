@@ -85,7 +85,7 @@ const LIFTING_STRENGTH_SCALE: Record<string, number> = {
   infinita: 1,
 };
 
-// Apenas as faixas físicas ordenadas pelo artigo de Velocidade; Infinita, Onipresença e N.A. ficam fora.
+// Faixas físicas ordenadas pelo artigo de Velocidade; Onipresença tem regra categórica própria solicitada para o Atlas.
 // Fonte: https://liberproeliis.fandom.com/pt-br/wiki/Velocidade
 const PHYSICAL_SPEED_SCALE: Record<string, number> = {
   subumana: 0,
@@ -102,6 +102,15 @@ const PHYSICAL_SPEED_SCALE: Record<string, number> = {
   "velocidade da luz": 10,
   "mais rapido que a luz": 11,
   "mais rapida que a luz": 11,
+};
+
+// Convenção do Atlas: Vigor Ilimitado supera os níveis qualitativos finitos (ex.: Alto).
+const VIGOR_SCALE: Record<string, number> = {
+  ...QUALITATIVE_SCALE,
+  alto: 3,
+  "muito alto": 4,
+  ilimitado: 7,
+  ilimitada: 7,
 };
 
 function mentalOmniscienceRank(value: string): number | null {
@@ -141,6 +150,10 @@ function comparableRank(value: unknown, group: string, label: string): number | 
     const rank = prefixRank(PHYSICAL_SPEED_SCALE);
     if (rank !== null) return rank;
   }
+  if (group === "COMBATE" && field === "vigor") {
+    const rank = prefixRank(VIGOR_SCALE);
+    if (rank !== null) return rank;
+  }
   if (group === "COMBATE" && field === "status existencial") {
     // Status is not a universal ladder; only the explicit base Transcendente -> apex Omega relation is used.
     const rank = prefixRank({ transcendente: 0, omega: 1 });
@@ -154,7 +167,31 @@ function comparableRank(value: unknown, group: string, label: string): number | 
   return Object.prototype.hasOwnProperty.call(QUALITATIVE_SCALE, exactNormalized) ? QUALITATIVE_SCALE[exactNormalized] : null;
 }
 
+function isOmnipresenceSpeed(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  const normalized = normalizeSearch(value).trim().replace(/[.!]/g, "");
+  return ["onipresenca", "onipresente"].some((term) =>
+    normalized === term || [" ", "(", "[", ",", "|", ";", ":", "-"].some((separator) => normalized.startsWith(`${term}${separator}`)),
+  );
+}
+
+function isUnrankedSpeedValue(value: unknown): boolean {
+  if (typeof value !== "string") return true;
+  const normalized = normalizeSearch(value).trim().replace(/[.!]/g, "").replace(/\s+/g, " ");
+  const labels = ["na", "n/a", "nao aplicavel", "inaplicavel", "desconhecido", "desconhecida", "unknown"];
+  return labels.some((label) => normalized === label || [" ", "(", "[", ",", "|", ";", ":", "-"].some((separator) => normalized.startsWith(`${label}${separator}`)));
+}
+
 function determineAdvantage(first: unknown, second: unknown, group: string, label: string): "first" | "second" | null {
+  if (group === "COMBATE" && normalizeSearch(label).trim() === "velocidade") {
+    const firstOmnipresent = isOmnipresenceSpeed(first);
+    const secondOmnipresent = isOmnipresenceSpeed(second);
+    if (firstOmnipresent !== secondOmnipresent) {
+      const otherValue = firstOmnipresent ? second : first;
+      if (isUnrankedSpeedValue(otherValue)) return null;
+      return firstOmnipresent ? "first" : "second";
+    }
+  }
   const firstNumber = comparableNumber(first);
   const secondNumber = comparableNumber(second);
   if (firstNumber && secondNumber && firstNumber.unit === secondNumber.unit) {

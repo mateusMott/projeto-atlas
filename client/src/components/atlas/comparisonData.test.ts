@@ -99,13 +99,42 @@ describe("buildComparisonRows", () => {
     expect(rows.find((row) => row.label === "Status Existencial")).toMatchObject({ advantage: "first" });
   });
 
-  it("não importa tiers para Alcance, Vigor, Dimensionalidade ou velocidade não aplicável/infinita", () => {
+  it("mantém Alcance, Vigor e Dimensionalidade sem escala e velocidade não aplicável sem vantagem", () => {
     const first = character("a", { combat: { Alcance: "Transcendente", Vigor: "Ilimitado", Dimensionalidade: "Inaplicável", Velocidade: "Infinita" } });
-    const second = character("b", { combat: { Alcance: "Multiversal", Vigor: "Alto", Dimensionalidade: "4D", Velocidade: "Onipresença" } });
+    const second = character("b", { combat: { Alcance: "Multiversal", Vigor: "Alto", Dimensionalidade: "4D", Velocidade: "Não aplicável" } });
     const rows = buildComparisonRows(first, second);
 
-    for (const label of ["Alcance", "Vigor", "Dimensionalidade", "Velocidade"]) {
+    for (const label of ["Alcance", "Dimensionalidade", "Velocidade"]) {
       expect(rows.find((row) => row.label === label)).toMatchObject({ advantage: null });
     }
+  });
+
+  it("trata Onipresença como vantagem sobre qualquer valor definido de Velocidade", () => {
+    const rows = buildComparisonRows(
+      character("mais-rapido-que-a-luz", { combat: { Velocidade: "Mais rápida que a luz" } }),
+      character("onipresente", { combat: { Velocidade: "Onipresença" } }),
+    );
+    const infinite = buildComparisonRows(
+      character("infinita", { combat: { Velocidade: "Infinita" } }),
+      character("onipresente", { combat: { Velocidade: "Onipresença" } }),
+    );
+    const unknown = buildComparisonRows(
+      character("onipresente", { combat: { Velocidade: "Onipresença" } }),
+      character("desconhecida", { combat: { Velocidade: "Desconhecida" } }),
+    );
+
+    expect(rows.find((row) => row.label === "Velocidade")).toMatchObject({ advantage: "second" });
+    expect(infinite.find((row) => row.label === "Velocidade")).toMatchObject({ advantage: "second" });
+    expect(unknown.find((row) => row.label === "Velocidade")).toMatchObject({ advantage: null });
+  });
+
+  it("trata Vigor Ilimitado como superior a Alto sem transferir a regra a outros atributos", () => {
+    const rows = buildComparisonRows(
+      character("alto", { combat: { Vigor: "Alto", Alcance: "Alto" } }),
+      character("ilimitado", { combat: { Vigor: "Ilimitado", Alcance: "Ilimitado" } }),
+    );
+
+    expect(rows.find((row) => row.label === "Vigor")).toMatchObject({ advantage: "second" });
+    expect(rows.find((row) => row.label === "Alcance")).toMatchObject({ advantage: null });
   });
 });
