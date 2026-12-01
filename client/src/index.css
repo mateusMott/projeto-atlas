@@ -267,16 +267,15 @@ kbd { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; bor
 .compare-matrix tbody tr:last-child > * { border-bottom: 0; }
 .compare-matrix thead th { padding: 0; background: rgba(255,255,255,.035); }
 .compare-matrix thead th:first-child, .compare-matrix thead th:last-child { width: 41%; }
-.compare-matrix thead .compare-attribute-heading { width: 18%; color: #a9c585; font-size: 8px; font-weight: 800; letter-spacing: .13em; text-align: center; }
+.compare-matrix thead .compare-attribute-heading { width: 18%; color: #a9c585; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-align: center; }
 .compare-character-button { display: flex; width: 100%; min-height: 62px; align-items: center; gap: 10px; padding: 10px 15px; text-align: left; }
 .compare-character-button:hover strong { color: var(--atlas-green); }
-.compare-character-index { display: grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(184,255,85,.24); border-radius: 4px; color: var(--atlas-green); background: rgba(184,255,85,.065); font: 700 9px var(--atlas-font-display); }
 .compare-character-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
 .compare-character-copy strong { overflow-wrap: anywhere; color: #e5ece5; font: 700 12px/1.25 var(--atlas-font-display); transition: color .18s; }
 .compare-character-copy small { color: var(--atlas-muted); font-size: 9px; line-height: 1.35; }
-.compare-group-row th { padding: 8px 12px; color: #91a17f; background: rgba(255,255,255,.027); font-size: 8px; font-weight: 800; letter-spacing: .13em; text-align: left; }
+.compare-group-row th { padding: 8px 12px; color: #91a17f; background: rgba(255,255,255,.027); font-size: 9px; font-weight: 800; letter-spacing: .13em; text-align: left; }
 .compare-data-row > * { padding: 10px 12px; vertical-align: top; }
-.compare-attribute-name { color: #a6bc8b; background: rgba(7,11,15,.3); font-size: 9px; font-weight: 700; line-height: 1.5; text-align: center; }
+.compare-attribute-name { color: #a6bc8b; background: rgba(7,11,15,.3); font-size: 10px; font-weight: 700; line-height: 1.5; text-align: center; }
 .compare-value-cell { color: #d1d9d3; font-size: 10px; line-height: 1.55; overflow-wrap: anywhere; }
 .compare-value { display: block; }
 .compare-value-note { display: inline-block; margin-top: 6px; color: #98a28f; font-size: 8px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
@@ -449,7 +448,6 @@ kbd { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; bor
   .compare-matrix thead th:first-child, .compare-matrix thead th:last-child { width: auto; }
   .compare-matrix thead th.compare-attribute-heading { display: none; }
   .compare-character-button { min-height: 58px; gap: 6px; padding: 8px; }
-  .compare-character-index { width: 23px; height: 23px; font-size: 8px; }
   .compare-character-copy strong { font-size: 10px; }
   .compare-character-copy small { font-size: 8px; }
   .compare-matrix tbody tr.compare-group-row { display: block; }

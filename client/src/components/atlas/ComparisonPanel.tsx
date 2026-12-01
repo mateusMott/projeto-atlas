@@ -51,9 +51,8 @@ function ComparisonMatrix({ first, second, onOpenCharacter }: { first: AtlasChar
     {rows.length > 0 ? <div className="compare-matrix-wrap">
       <table className="compare-matrix" aria-label={`Ficha comparativa de ${first.name} e ${second.name}`}>
         <thead><tr>
-          {[first, null, second].map((character, index) => <th key={character?.id ?? "attribute-heading"} scope="col" className={character ? "compare-character-column" : "compare-attribute-heading"}>
+          {[first, null, second].map((character) => <th key={character?.id ?? "attribute-heading"} scope="col" className={character ? "compare-character-column" : "compare-attribute-heading"}>
             {character ? <button type="button" className="compare-character-button" onClick={() => onOpenCharacter(character)}>
-              <span className="compare-character-index">0{index === 0 ? 1 : 2}</span>
               <span className="compare-character-copy"><strong>{character.name}</strong><small>{character.universe || "Universo não informado"} · Tier {tierLabel(character.tier)}</small></span>
             </button> : <span>ATRIBUTO</span>}
           </th>)}

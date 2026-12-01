@@ -17,6 +17,7 @@ O plano de implementação foi aprovado pelo usuário. Critérios completos perm
 
 ## Comparação e análises salvas
 
+- [x] Na matriz comparativa, aumentar um pouco a fonte dos títulos de grupo e dos nomes dos atributos marcados em branco na referência; remover os selos numerados “01” e “02” marcados em preto, sem alterar nomes, valores ou vantagens.
 - [x] Permitir escolher dois personagens diferentes do catálogo digitando para filtrar nomes, aliases e conteúdo das fichas, ignorando acentos e maiúsculas/minúsculas; priorizar resultados por nome e alias; navegar sugestões com setas, selecionar com Enter e fechar com Esc. Excluir da lista o personagem já escolhido no lado oposto e manter o botão de trocar lados. Apresentar os atributos lado a lado e consultar a análise salva do par, sem tratar Tier ou atributos como pontuação e sem chamadas de API/IA.
 - [x] Preservar integralmente as 1.431 análises de confrontos do arquivo: 196 com vencedor indicado e 1.235 inconclusivas. Apresentar resultado/inconclusão, confiança, versões consideradas, evidências, caminhos de vitória, contrapontos, método e fontes presentes nos dados; não declarar vencedor quando o dado não o indica. Exibir a distribuição real de estados, pois o texto do painel original (“1.431 vencedores definidos”) diverge do conjunto de dados.
 - [x] Para pares sem análise ou com análise desatualizada, indicar explicitamente que não há parecer vigente; não calcular ou fabricar um resultado.
