@@ -239,10 +239,14 @@ describe("buildComparisonRows — escalas do PDF revisado", () => {
     expect(inheritedInfinite).toMatchObject({ advantage: "first" });
   });
 
-  it("aplica a hierarquia revisada de Velocidade: N.A./Irrelevante > Onipresença > Pseudo > Infinita > luz", () => {
-    expect(compareCombat("Velocidade", "Não aplicável", "Onipresença")).toBe(
-      "first"
-    );
+  it("empata Onipresença no topo de Velocidade com os rótulos supremos", () => {
+    expect(
+      compareCombat("Velocidade", "Não aplicável", "Onipresença")
+    ).toBeNull();
+    expect(
+      compareCombat("Velocidade", "Onipresença", "Irrelevante")
+    ).toBeNull();
+    expect(compareCombat("Velocidade", "Transcendente", "Ômega")).toBeNull();
     expect(
       compareCombat("Velocidade", "Irrelevante, em pleno poder", "Inaplicável")
     ).toBeNull();
@@ -277,7 +281,7 @@ describe("buildComparisonRows — escalas do PDF revisado", () => {
       label: "Velocidade",
       first: "Onipresença",
       second: "Não aplicável",
-      advantage: "second",
+      advantage: null,
     });
   });
 
@@ -289,12 +293,10 @@ describe("buildComparisonRows — escalas do PDF revisado", () => {
     expect(compareCombat("Força", "Universal", "Infinita")).toBeNull();
   });
 
-  it("compara todos os patamares de Vigor e mantém Desconhecido neutro", () => {
+  it("empata os três valores de Vigor corrigidos e mantém a ordem dos demais", () => {
     const ordered = [
       "Irrelevante",
       "Absolutamente ilimitado",
-      "Ilimitado",
-      "Infinito",
       "Imensurável",
       "Extremamente elevado",
       "Alto",
@@ -304,24 +306,28 @@ describe("buildComparisonRows — escalas do PDF revisado", () => {
         "first"
       );
     }
+    expect(
+      compareCombat("Vigor", "Absolutamente ilimitado", "Ilimitado")
+    ).toBeNull();
+    expect(compareCombat("Vigor", "Ilimitado", "Infinito")).toBeNull();
+    expect(
+      compareCombat("Vigor", "Infinito", "Absolutamente ilimitado")
+    ).toBeNull();
     expect(compareCombat("Vigor", "Inaplicável", "Irrelevante")).toBeNull();
     expect(compareCombat("Vigor", "Ilimitado", "Alto")).toBe("first");
     expect(compareCombat("Vigor", "Desconhecido", "Alto")).toBeNull();
   });
 
-  it("aplica a escala de Alcance e deixa Varia condicional, sem posição", () => {
-    const ordered = [
-      "Transcendente",
-      "Irrestrito",
-      "Infinito",
-      "Ilimitado",
-      "Multiversal",
-    ];
+  it("empata Irrestrito, Infinito e Ilimitado em Alcance; Varia segue condicional", () => {
+    const ordered = ["Transcendente", "Irrestrito", "Multiversal"];
     for (let index = 0; index < ordered.length - 1; index += 1) {
       expect(compareCombat("Alcance", ordered[index], ordered[index + 1])).toBe(
         "first"
       );
     }
+    expect(compareCombat("Alcance", "Irrestrito", "Infinito")).toBeNull();
+    expect(compareCombat("Alcance", "Infinito", "Ilimitado")).toBeNull();
+    expect(compareCombat("Alcance", "Ilimitado", "Irrestrito")).toBeNull();
     expect(compareCombat("Alcance", "Não aplicável", "Irrelevante")).toBeNull();
     expect(
       compareCombat("Alcance", "Varia conforme a habilidade", "Multiversal")

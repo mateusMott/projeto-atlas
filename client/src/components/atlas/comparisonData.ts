@@ -207,8 +207,15 @@ const DEFENSE_SCALE = createScale([
 ]);
 
 const SPEED_SCALE = createScale([
-  ["inaplicável", "não aplicável", "irrelevante", "ômega", "transcendente"],
-  ["onipresença", "onipresente"],
+  [
+    "inaplicável",
+    "não aplicável",
+    "irrelevante",
+    "ômega",
+    "transcendente",
+    "onipresença",
+    "onipresente",
+  ],
   ["pseudo-onipresença", "pseudo onipresença"],
   ["infinita", "infinito"],
   ["mais rápido que a luz", "mais rápida que a luz"],
@@ -223,9 +230,14 @@ const LIFTING_STRENGTH_SCALE = createScale([
 
 const STAMINA_SCALE = createScale([
   ["inaplicável", "não aplicável", "irrelevante", "ômega", "transcendente"],
-  ["absolutamente ilimitado", "absolutamente ilimitada"],
-  ["ilimitado", "ilimitada"],
-  ["infinito", "infinita"],
+  [
+    "absolutamente ilimitado",
+    "absolutamente ilimitada",
+    "ilimitado",
+    "ilimitada",
+    "infinito",
+    "infinita",
+  ],
   ["imensurável"],
   ["extremamente elevado", "extremamente elevada"],
   ["alto", "alta"],
@@ -233,9 +245,7 @@ const STAMINA_SCALE = createScale([
 
 const RANGE_SCALE = createScale([
   ["transcendente", "inaplicável", "não aplicável", "irrelevante", "ômega"],
-  ["irrestrito"],
-  ["infinito", "infinita"],
-  ["ilimitado", "ilimitada"],
+  ["irrestrito", "infinito", "infinita", "ilimitado", "ilimitada"],
   ["multiversal"],
 ]);
 
