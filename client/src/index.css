@@ -271,7 +271,7 @@ kbd { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; bor
 .compare-character-button { display: flex; width: 100%; min-height: 62px; align-items: center; gap: 10px; padding: 10px 15px; text-align: left; }
 .compare-character-button:hover strong { color: var(--atlas-green); }
 .compare-character-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
-.compare-character-copy strong { overflow-wrap: anywhere; color: #e5ece5; font: 700 12px/1.25 var(--atlas-font-display); transition: color .18s; }
+.compare-character-copy strong { overflow-wrap: anywhere; color: #e5ece5; font: 700 14px/1.25 var(--atlas-font-display); transition: color .18s; }
 .compare-character-copy small { color: var(--atlas-muted); font-size: 9px; line-height: 1.35; }
 .compare-group-row th { padding: 8px 12px; color: #91a17f; background: rgba(255,255,255,.027); font-size: 9px; font-weight: 800; letter-spacing: .13em; text-align: left; }
 .compare-data-row > * { padding: 10px 12px; vertical-align: top; }
@@ -448,7 +448,7 @@ kbd { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; bor
   .compare-matrix thead th:first-child, .compare-matrix thead th:last-child { width: auto; }
   .compare-matrix thead th.compare-attribute-heading { display: none; }
   .compare-character-button { min-height: 58px; gap: 6px; padding: 8px; }
-  .compare-character-copy strong { font-size: 10px; }
+  .compare-character-copy strong { font-size: 12px; }
   .compare-character-copy small { font-size: 8px; }
   .compare-matrix tbody tr.compare-group-row { display: block; }
   .compare-matrix tbody tr.compare-group-row th { display: block; }
