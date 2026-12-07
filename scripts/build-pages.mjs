@@ -14,8 +14,32 @@ const catalog = JSON.parse(
 const research = JSON.parse(
   await readFile(path.join(projectRoot, "data/atlas/research.json"), "utf8"),
 );
-if (catalog.length !== 54 || Object.keys(research.pairs ?? {}).length !== 1431) {
-  throw new Error("O snapshot do Atlas precisa conter exatamente 54 fichas e 1.431 pareceres.");
+const pdfRows = JSON.parse(
+  await readFile(path.join(projectRoot, "data/atlas/pdf-confrontos.json"), "utf8"),
+);
+const pairValues = Object.values(research.pairs ?? {});
+const counts = {
+  analysis: pairValues.filter((pair) => pair.status === "analysis").length,
+  research: pairValues.filter((pair) => pair.status === "research").length,
+  individualWinners: pairValues.filter((pair) => pair.status === "analysis" && pair.winnerId).length,
+  specialOutcomes: pairValues.filter((pair) => pair.status === "analysis" && !pair.winnerId).length,
+};
+const categoryCounts = pdfRows.reduce((result, row) => {
+  result[row.category] = (result[row.category] ?? 0) + 1;
+  return result;
+}, {});
+const expectedCategories = { Marvel: 78, DC: 276, Anime: 21, SCP: 10, Outros: 10 };
+if (
+  catalog.length !== 54 ||
+  pairValues.length !== 1431 ||
+  pdfRows.length !== 395 ||
+  counts.analysis !== 395 ||
+  counts.research !== 1036 ||
+  counts.individualWinners !== 391 ||
+  counts.specialOutcomes !== 4 ||
+  JSON.stringify(categoryCounts) !== JSON.stringify(expectedCategories)
+) {
+  throw new Error(`O snapshot do Atlas tem contagens inválidas: ${JSON.stringify({ characters: catalog.length, pairs: pairValues.length, pdfRows: pdfRows.length, ...counts, categoryCounts })}`);
 }
 
 const publicDirectory = path.join(projectRoot, "dist/public");
@@ -32,4 +56,4 @@ const image = await stat(path.join(outputDirectory, "fulcrum.jpeg"));
 if (!image.isFile() || image.size === 0) {
   throw new Error("A imagem estática de The Fulcrum não foi incluída no artefato.");
 }
-console.log(`GitHub Pages pronto: ${catalog.length} fichas, ${Object.keys(pairs).length} pareceres e imagem do Fulcrum.`);
+console.log(`GitHub Pages pronto: ${catalog.length} fichas, ${counts.analysis} pares em análise, ${counts.research} em pesquisa, ${counts.individualWinners} vencedores individuais e imagem do Fulcrum.`);

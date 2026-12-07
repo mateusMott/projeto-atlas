@@ -1,0 +1,1 @@
+ALTER TABLE `atlas_research_pairs` MODIFY COLUMN `status` enum('favored','inconclusive','analysis','research') NOT NULL;

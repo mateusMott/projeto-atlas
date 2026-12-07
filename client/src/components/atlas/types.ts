@@ -20,10 +20,11 @@ export type ResearchInfo = {
 
 export type ResearchCounts = {
   total: number;
-  favored: number;
-  inconclusive: number;
+  inAnalysis: number;
+  inResearch: number;
+  individualWinners: number;
+  specialOutcomes: number;
   stale: number;
-  specific: number;
 };
 
 export type CatalogResponse = {
@@ -34,16 +35,12 @@ export type CatalogResponse = {
 
 export type ResearchLookup = {
   pairKey: string;
-  status: "favored" | "inconclusive" | "outdated" | "unknown";
+  status: "analysis" | "research" | "outdated" | "favored" | "inconclusive" | "unknown";
   winnerId?: string | null;
-  confidence?: unknown;
-  reason?: unknown;
-  counter?: unknown;
-  review?: unknown;
-  profiles?: unknown;
+  resultLabel?: string | null;
+  sourceCategory?: string | null;
+  sourceNumber?: string | null;
   edition?: string;
   researchedAt?: string;
-  conditions?: unknown;
-  method?: unknown;
   isStale?: boolean;
 };

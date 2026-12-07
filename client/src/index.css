@@ -287,6 +287,10 @@ kbd { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; bor
 .verdict-label svg { color: var(--atlas-green); }
 .verdict-message { display: flex; align-items: flex-start; gap: 12px; margin: 17px 0 5px; }
 .verdict-message h3 { margin: 2px 0 5px; color: #eaf0e7; font: 700 19px var(--atlas-font-display); }
+.verdict-result-kicker { display: block; margin-bottom: 5px; color: #9bb87d; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+.verdict-status-large { margin: 8px 0 0 !important; color: var(--atlas-green) !important; font: 800 clamp(28px, 4vw, 40px)/1.05 var(--atlas-font-display) !important; letter-spacing: -.035em; }
+.verdict-source-note { display: block; margin-top: 9px; color: var(--atlas-muted); font-size: 10px; }
+.verdict-research { align-items: center; min-height: 76px; }
 .verdict-message p { margin: 0; color: #adb8b1; font-size: 12px; line-height: 1.65; }
 .verdict-symbol { display: grid; width: 33px; height: 33px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(184,255,85,.24); border-radius: 50%; color: var(--atlas-green); background: rgba(184,255,85,.06); font: 700 17px var(--atlas-font-display); }
 .verdict-favored .verdict-symbol { border-color: rgba(184,255,85,.35); background: rgba(184,255,85,.1); }

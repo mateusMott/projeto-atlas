@@ -55,7 +55,7 @@ export const atlasResearchPairs = mysqlTable(
     pairKey: varchar("pairKey", { length: 257 }).primaryKey(),
     firstId: varchar("firstId", { length: 128 }).notNull(),
     secondId: varchar("secondId", { length: 128 }).notNull(),
-    status: mysqlEnum("status", ["favored", "inconclusive"]).notNull(),
+    status: mysqlEnum("status", ["favored", "inconclusive", "analysis", "research"]).notNull(),
     winnerId: varchar("winnerId", { length: 128 }),
     isStale: boolean("isStale").notNull().default(false),
     specific: boolean("specific").notNull().default(false),

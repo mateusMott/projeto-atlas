@@ -15,6 +15,13 @@
       "when": 1794622278188,
       "tag": "0001_atlas_domain",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796662275194,
+      "tag": "0002_atlas_research_states",
+      "breakpoints": true
     }
   ]
 }

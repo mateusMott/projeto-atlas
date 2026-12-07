@@ -65,10 +65,11 @@ async function loadStaticCatalog(): Promise<CatalogResponse> {
     },
     researchCounts: {
       total: counts.pairs ?? 0,
-      favored: counts.favored ?? 0,
-      inconclusive: counts.inconclusive ?? 0,
+      inAnalysis: counts.analysis ?? 0,
+      inResearch: counts.research ?? 0,
+      individualWinners: counts.individualWinners ?? 0,
+      specialOutcomes: counts.specialOutcomes ?? 0,
       stale: counts.stale ?? 0,
-      specific: counts.specific ?? 0,
     },
   };
 }
@@ -94,21 +95,19 @@ async function lookupStaticResearch(firstId: string, secondId: string): Promise<
   const isStale = Boolean(pair.isStale || pair.outdated || pair.status === "outdated");
   const status: ResearchLookup["status"] = isStale
     ? "outdated"
+    : pair.status === "analysis" ? "analysis"
+    : pair.status === "research" ? "research"
     : pair.status === "favored" ? "favored"
     : pair.status === "inconclusive" ? "inconclusive" : "unknown";
   return {
     pairKey,
     status,
-    winnerId: status === "favored" ? (pair.winnerId as string | null | undefined) : null,
-    confidence: pair.confidence,
-    reason: pair.reason,
-    counter: pair.counter,
-    review: pair.review,
-    profiles: [research.profiles?.[id1] ?? {}, research.profiles?.[id2] ?? {}],
+    winnerId: status === "analysis" ? (pair.winnerId as string | null | undefined) : null,
+    resultLabel: typeof pair.resultLabel === "string" ? pair.resultLabel : null,
+    sourceCategory: typeof pair.sourceCategory === "string" ? pair.sourceCategory : null,
+    sourceNumber: typeof pair.sourceNumber === "string" ? pair.sourceNumber : null,
     edition: research.edition,
     researchedAt: research.researchedAt,
-    conditions: research.conditions,
-    method: research.method,
     isStale,
   };
 }

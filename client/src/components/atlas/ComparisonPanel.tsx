@@ -1,21 +1,10 @@
 import { useAtlasResearchLookup } from "@/lib/atlasData";
-import { ArrowLeftRight, ExternalLink, Image as ImageIcon, LoaderCircle, Swords } from "lucide-react";
+import { ArrowLeftRight, Image as ImageIcon, LoaderCircle, Swords } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { CharacterPicker } from "./CharacterPicker";
 import { buildComparisonRows } from "./comparisonData";
 import type { AtlasCharacter } from "./types";
 import { characterInitials, displayValue, profileField, stablePairAvailable, tierLabel } from "./utils";
-
-function SavedProfile({ label, value }: { label: string; value: unknown }) {
-  if (!value || typeof value !== "object") return null;
-  const profile = value as Record<string, unknown>;
-  const fields: [string, string][] = [["Versão considerada", "version"], ["Evidências", "evidence"], ["Possível caminho", "approach"], ["Limites", "limit"], ["Divergências", "divergence"]];
-  const sources = profile.sources;
-  const useful = fields.some(([, key]) => profile[key] !== undefined) || (Array.isArray(sources) && sources.length > 0);
-  if (!useful) return null;
-  return <article className="research-profile"><h4>{label}</h4>{fields.map(([title, key]) => profile[key] !== undefined && <div className="research-note" key={key}><b>{title}</b><p>{displayValue(profile[key])}</p></div>)}
-    {Array.isArray(sources) && sources.length > 0 && <div className="research-note"><b>Fontes</b><ul className="source-list">{sources.map((source, index) => { const item = source as Record<string, unknown>; const url = typeof item.url === "string" ? item.url : ""; return <li key={`${url}-${index}`}>{url ? <a href={url} target="_blank" rel="noreferrer">{displayValue(item.title ?? url)} <ExternalLink size={13} /></a> : displayValue(source)}{item.access ? <small>{displayValue(item.access)}</small> : null}</li>; })}</ul></div>}</article>;
-}
 
 function MatchupCharacterCard({ character, onOpenCharacter }: { character: AtlasCharacter; onOpenCharacter: (character: AtlasCharacter) => void }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -102,8 +91,8 @@ export function ComparisonPanel({ characters, onOpenCharacter }: { characters: A
   const lookup = useAtlasResearchLookup(firstId, secondId, submitted);
   const result = lookup.data;
   const stale = Boolean(result && (result.isStale || result.status === "outdated"));
-  const profiles = Array.isArray(result?.profiles) ? result.profiles : [];
-  const winner = !stale && result?.status === "favored" ? characters.find((character) => character.id === result.winnerId) : undefined;
+  const winner = !stale && result?.status === "analysis" ? characters.find((character) => character.id === result.winnerId) : undefined;
+  const favoredCharacter = !stale && result?.status === "favored" ? characters.find((character) => character.id === result.winnerId) : undefined;
 
   return <section className="comparison-view" aria-labelledby="comparison-title">
     <div className="section-kicker"><span>02 / LEITURA CRUZADA</span><span>SEM SIMULAÇÃO</span></div>
@@ -131,16 +120,16 @@ export function ComparisonPanel({ characters, onOpenCharacter }: { characters: A
           : lookup.isError ? <div className="inline-alert error" role="alert">Não foi possível consultar o parecer{lookup.error?.message ? `: ${lookup.error.message}` : ". Tente novamente."}</div>
           : !result ? <div className="verdict-message"><span className="verdict-symbol">?</span><div><h3>Sem análise registrada</h3><p>Este par ainda não tem um parecer salvo no Atlas. Nenhum vencedor será inferido.</p></div></div>
           : stale ? <div className="verdict-message verdict-stale"><span className="verdict-symbol">↻</span><div><h3>Parecer desatualizado</h3><p>Não há parecer atual válido para esta dupla. O registro existente aguarda revisão após mudanças nas fichas.</p></div></div>
-          : result.status === "inconclusive" ? <div className="verdict-message"><span className="verdict-symbol">≈</span><div><h3>Inconclusivo</h3><p>O arquivo não estabelece um vencedor para este confronto. A conclusão permanece inconclusiva.</p></div></div>
-          : result.status === "favored" ? <div className="verdict-message verdict-favored"><span className="verdict-symbol">↗</span><div><h3>{winner ? `${winner.name} — favorito no parecer salvo` : "Favorito no parecer salvo"}</h3><p>{displayValue(result.reason)}</p></div></div>
-          : <div className="verdict-message verdict-unknown"><span className="verdict-symbol">?</span><div><h3>Estado do parecer não reconhecido</h3><p>O registro salvo não tem um estado válido conhecido. Nenhum vencedor será apresentado.</p></div></div>}
-        {result && !stale && <>
-          {result.reason && result.status === "inconclusive" && <div className="saved-evidence"><b>Por que não há conclusão</b><p>{displayValue(result.reason)}</p></div>}
-          {result.counter && <div className="saved-evidence"><b>Contraponto registrado</b><p>{displayValue(result.counter)}</p></div>}
-          {result.conditions && <div className="saved-evidence"><b>Condições do parecer</b><p>{displayValue(result.conditions)}</p></div>}
-          {result.method && <div className="saved-evidence"><b>Método</b><p>{displayValue(result.method)}</p></div>}
-          {profiles.map((value, index) => { const profile = value as Record<string, unknown>; const id = typeof profile.id === "string" ? profile.id : String(index); const character = characters.find((item) => item.id === id) ?? (index === 0 ? first : second); return <SavedProfile key={id} label={character?.name ?? id} value={value} />; })}
-        </>}
+          : result.status === "analysis" ? <div className="verdict-message verdict-analysis"><div>
+            <small className="verdict-result-kicker">{winner ? "VENCEDOR REVISADO" : "DESFECHO REGISTRADO"}</small>
+            <h3>{winner?.name ?? result.resultLabel ?? "Desfecho sem vencedor individual"}</h3>
+            <p className="verdict-status-large">Em Analise</p>
+            {result.sourceNumber && <small className="verdict-source-note">PDF · {result.sourceCategory ?? "Confrontos"} · #{result.sourceNumber}</small>}
+          </div></div>
+          : result.status === "research" ? <div className="verdict-message verdict-research"><h3 className="verdict-status-large">Em Pesquisa</h3></div>
+          : result.status === "inconclusive" ? <div className="verdict-message"><span className="verdict-symbol">≈</span><div><h3>Inconclusivo</h3><p>O registro salvo não estabelece um vencedor para este confronto.</p></div></div>
+          : result.status === "favored" ? <div className="verdict-message verdict-favored"><span className="verdict-symbol">↗</span><div><h3>{favoredCharacter ? `${favoredCharacter.name} — favorito no parecer salvo` : "Favorito no parecer salvo"}</h3></div></div>
+          : <div className="verdict-message verdict-unknown"><span className="verdict-symbol">?</span><div><h3>Base aguardando atualização</h3><p>Este registro ainda não está na nova base de confrontos.</p></div></div>}
       </section>
       <ComparisonMatrix first={first} second={second} onOpenCharacter={onOpenCharacter} />
     </div>}

@@ -7,8 +7,8 @@ Recriação responsiva do Atlas original, com ranking por tiers, fichas pesquis�
 - Catálogo com **54 personagens**, sendo **44** no ranking principal. Os demais continuam acessíveis pela pesquisa e pela comparação.
 - Ranking nos tiers S, A, B, C e D; busca por nome, aliases e conteúdo da ficha; filtros por universo. Na comparação, é possível buscar por nome, alias ou conteúdo da ficha, ignorando acentos e maiúsculas, e navegar pelas sugestões com o teclado.
 - Fichas com atributos, poderes, fraquezas, observações, fontes e ampliação de imagem.
-- Comparação sem pontuação automática e sem chamadas a serviços de IA; análises registradas incluem resultado ou inconclusão, confiança, versões, justificativa, contrapontos, método e evidências. A marca em cubo aparece no cabeçalho, favicon e Apple touch icon.
-- **1.431 análises** incluídas: 196 com vencedor indicado, 1.235 inconclusivas e 217 marcadas como específicas.
+- Comparação sem pontuação automática e sem chamadas a serviços de IA; os confrontos do PDF mostram o vencedor revisado e “Em Analise”, sem explicação, e os demais mostram “Em Pesquisa” com as fichas lado a lado. A marca em cubo aparece no cabeçalho, favicon e Apple touch icon.
+- **1.431 pares**: 395 do PDF (78 Marvel, 276 DC, 21 Anime, 10 SCP e 10 Outros), dos quais 391 têm vencedor individual e quatro preservam desfechos sem vencedor; os outros 1.036 estão “Em Pesquisa”.
 - Login via Manus OAuth. Apenas a conta cujo e-mail está configurado como administrador pode editar o catálogo; as alterações são persistidas no banco gerenciado e compartilhadas entre dispositivos.
 
 ## Desenvolvimento
@@ -37,13 +37,13 @@ Não inclua `.env`, tokens ou credenciais em commits. A exportação administrat
 
 ## Persistência e carga inicial
 
-As tabelas Atlas são criadas pelas migrations em `drizzle/`. Na primeira consulta ao catálogo, o seed versionado carrega `data/atlas/catalog.json` e `data/atlas/research.json` em uma única transação. A inicialização é idempotente: uma base inicializada ou que já contém dados não é sobrescrita ao reiniciar o aplicativo.
+As tabelas Atlas são criadas pelas migrations em `drizzle/`. Na primeira consulta ao catálogo, o seed versionado carrega `data/atlas/catalog.json` e `data/atlas/research.json` em uma única transação. Na transição da edição anterior para `atlas-2026-12-07.1`, a atualização substitui somente `atlas_research_pairs` e os metadados da pesquisa; não atualiza nem exclui fichas de `atlas_characters`. Após a migração, novos reinícios não repetem a substituição. A inicialização inicial também é idempotente e não sobrescreve uma base já preenchida.
 
 O banco gerenciado é compartilhado entre desenvolvimento e produção; qualquer escrita de teste também afeta os dados persistidos. Use consultas somente de leitura para verificações de contagem.
 
 ## Publicação: Manus e GitHub Pages
 
-Existem dois destinos distintos. **O Atlas completo do Manus é dinâmico**: `pnpm build` compila o cliente e o servidor Express, e `pnpm start` executa o servidor que fornece a API tRPC, OAuth e acesso ao MySQL. O `Dockerfile` usa esse build completo. Para publicar uma versão nova no Manus, use o fluxo de publicação do projeto Manus; um push ao GitHub, por si só, não atualiza o app Manus.
+Existem dois destinos distintos. **O Atlas completo do Manus é dinâmico**: `pnpm build` compila o cliente e o servidor Express, e `pnpm start` aplica migrations Drizzle pendentes antes de executar o servidor com API tRPC, OAuth e acesso ao MySQL. O `Dockerfile` usa esse build completo. Para publicar uma versão nova no Manus, use o fluxo de publicação do projeto Manus; um push ao GitHub, por si só, não atualiza o app Manus.
 
 O GitHub Pages usa somente `pnpm build:pages`, que define `VITE_ATLAS_STATIC=true` e gera um snapshot de leitura a partir dos arquivos versionados em `data/atlas/`. O workflow `.github/workflows/pages.yml` publica essa variante estática quando há push em `main`. **Não use `pnpm build:pages` para publicar o app completo no Manus**: esse build não executa Express, OAuth nem MySQL. O build normal `pnpm build` não define o modo estático e mantém a aplicação completa.
 
@@ -54,5 +54,5 @@ O repositório GitHub contém o código-fonte, migrations, testes, workflow e os
 - `client/src/pages/Home.tsx` e `client/src/components/atlas/`: ranking, busca, fichas, comparação e painel administrativo.
 - `server/atlas/router.ts` e `server/atlas/service.ts`: endpoints, autorização, persistência, seed, invalidação de análises e exportação.
 - `drizzle/schema.ts` e `drizzle/`: esquema e migrations do banco.
-- `data/atlas/`: catálogo, metadados e análises originais.
+- `data/atlas/`: fichas preservadas, transcrição do PDF, metadados e a nova base de confrontos; `docs/research-source-notes.md` descreve exceções e mapeamentos.
 - `client/public/manus-routes.json`: manifesto das rotas da aplicação.

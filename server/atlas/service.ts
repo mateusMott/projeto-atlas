@@ -8,7 +8,8 @@ import {
 } from "../../drizzle/schema";
 import { getDb } from "../db";
 
-export const ATLAS_SEED_VERSION = "atlas-2026-09-18.1";
+export const ATLAS_SEED_VERSION = "atlas-2026-12-07.1";
+const PREVIOUS_ATLAS_SEED_VERSION = "atlas-2026-09-18.1";
 const STATE_KEY = "atlas";
 const INSERT_BATCH_SIZE = 100;
 
@@ -36,9 +37,11 @@ type ResearchSource = {
     string,
     JsonObject & {
       fighters: string[];
-      status: "favored" | "inconclusive";
+      status: "analysis" | "research";
       winnerId: string | null;
-      review?: string;
+      resultLabel?: string | null;
+      sourceCategory?: string;
+      sourceNumber?: string;
     }
   >;
   [key: string]: unknown;
@@ -64,10 +67,11 @@ export type ResearchInfo = {
 };
 export type ResearchCounts = {
   total: number;
-  favored: number;
-  inconclusive: number;
+  inAnalysis: number;
+  inResearch: number;
+  individualWinners: number;
+  specialOutcomes: number;
   stale: number;
-  specific: number;
 };
 
 let sourceFilesPromise:
@@ -111,11 +115,25 @@ function pairIds(
     throw new Error(`Invalid Atlas pair key: ${key}`);
   return ids[0] < ids[1] ? [ids[0], ids[1]] : [ids[1], ids[0]];
 }
-function isSpecific(review: unknown): boolean {
-  return (
-    typeof review === "string" &&
-    review.toLocaleLowerCase("pt-BR").includes("específico")
-  );
+
+function buildResearchRows(research: ResearchSource) {
+  const pairs = Object.entries(research.pairs);
+  if (pairs.length !== 1431) {
+    throw new Error("Atlas research source must contain exactly 1,431 pairs");
+  }
+  return pairs.map(([sourceKey, payload]) => {
+    const [firstId, secondId] = pairIds(sourceKey, payload);
+    return {
+      pairKey: `${firstId}|${secondId}`,
+      firstId,
+      secondId,
+      status: payload.status,
+      winnerId: payload.winnerId,
+      isStale: false,
+      specific: false,
+      payload,
+    };
+  });
 }
 
 /** One transaction and a locked singleton row prevent concurrent first requests from partially seeding. */
@@ -123,6 +141,9 @@ export async function ensureAtlasSeed(): Promise<void> {
   const db = await getDb();
   if (!db) throw new Error("Atlas database is not available");
   const source = await readSourceFiles();
+  if (source.catalog.length !== 54) {
+    throw new Error("Atlas source catalog must preserve exactly 54 character sheets");
+  }
 
   await db.transaction(async tx => {
     await tx
@@ -139,7 +160,27 @@ export async function ensureAtlasSeed(): Promise<void> {
       .from(atlasState)
       .where(eq(atlasState.stateKey, STATE_KEY))
       .for("update");
-    if (stateRows[0]?.initializedAt) return;
+    const currentState = stateRows[0];
+    if (currentState?.initializedAt) {
+      if (currentState.seedVersion === ATLAS_SEED_VERSION) return;
+      if (currentState.seedVersion !== PREVIOUS_ATLAS_SEED_VERSION) return;
+
+      const pairRows = buildResearchRows(source.research);
+      await tx.delete(atlasResearchPairs);
+      for (let offset = 0; offset < pairRows.length; offset += INSERT_BATCH_SIZE) {
+        await tx
+          .insert(atlasResearchPairs)
+          .values(pairRows.slice(offset, offset + INSERT_BATCH_SIZE));
+      }
+      await tx
+        .update(atlasState)
+        .set({
+          seedVersion: ATLAS_SEED_VERSION,
+          researchPayload: metadataOnly(source.research),
+        })
+        .where(eq(atlasState.stateKey, STATE_KEY));
+      return;
+    }
 
     const [characterCountRows, pairCountRows] = await Promise.all([
       tx.select({ count: sql<number>`count(*)` }).from(atlasCharacters),
@@ -175,26 +216,7 @@ export async function ensureAtlasSeed(): Promise<void> {
         .values(characterRows.slice(offset, offset + INSERT_BATCH_SIZE));
     }
 
-    const pairs = Object.entries(source.research.pairs);
-    if (pairs.length !== 1431 || source.catalog.length !== 54) {
-      throw new Error(
-        "Atlas source data does not match the expected seed edition"
-      );
-    }
-    const pairRows = pairs.map(([sourceKey, payload]) => {
-      const [firstId, secondId] = pairIds(sourceKey, payload);
-      const pairKey = `${firstId}|${secondId}`;
-      return {
-        pairKey,
-        firstId,
-        secondId,
-        status: payload.status,
-        winnerId: payload.winnerId,
-        isStale: false,
-        specific: isSpecific(payload.review),
-        payload,
-      };
-    });
+    const pairRows = buildResearchRows(source.research);
     for (
       let offset = 0;
       offset < pairRows.length;
@@ -266,19 +288,22 @@ export async function getResearchCounts(): Promise<ResearchCounts> {
     .select({
       status: atlasResearchPairs.status,
       isStale: atlasResearchPairs.isStale,
-      specific: atlasResearchPairs.specific,
+      winnerId: atlasResearchPairs.winnerId,
     })
     .from(atlasResearchPairs);
   return rows.reduce<ResearchCounts>(
     (counts, row) => {
       counts.total += 1;
-      if (row.status === "favored") counts.favored += 1;
-      if (row.status === "inconclusive") counts.inconclusive += 1;
+      if (row.status === "analysis") {
+        counts.inAnalysis += 1;
+        if (row.winnerId) counts.individualWinners += 1;
+        else counts.specialOutcomes += 1;
+      }
+      if (row.status === "research") counts.inResearch += 1;
       if (row.isStale) counts.stale += 1;
-      if (row.specific) counts.specific += 1;
       return counts;
     },
-    { total: 0, favored: 0, inconclusive: 0, stale: 0, specific: 0 }
+    { total: 0, inAnalysis: 0, inResearch: 0, individualWinners: 0, specialOutcomes: 0, stale: 0 }
   );
 }
 
@@ -307,30 +332,17 @@ export async function lookupResearch(firstId: string, secondId: string) {
 
   const metadata = ((await readState())?.researchPayload ??
     (await readSourceFiles()).research) as JsonObject;
-  const researchProfiles = metadata.profiles as
-    | Record<string, ResearchProfile>
-    | undefined;
   const historical = pair.payload;
-  const profiles: [ResearchProfile, ResearchProfile] = [
-    researchProfiles?.[id1] ?? {},
-    researchProfiles?.[id2] ?? {},
-  ];
   return {
     pairKey: pair.pairKey,
     status: pair.isStale ? ("outdated" as const) : pair.status,
-    winnerId: pair.isStale ? null : pair.winnerId,
-    confidence:
-      typeof historical.confidence === "string" ? historical.confidence : "",
-    reason: typeof historical.reason === "string" ? historical.reason : "",
-    counter: typeof historical.counter === "string" ? historical.counter : "",
-    review: typeof historical.review === "string" ? historical.review : "",
-    profiles,
+    winnerId: pair.isStale || pair.status !== "analysis" ? null : pair.winnerId,
+    resultLabel: typeof historical.resultLabel === "string" ? historical.resultLabel : null,
+    sourceCategory: typeof historical.sourceCategory === "string" ? historical.sourceCategory : null,
+    sourceNumber: typeof historical.sourceNumber === "string" ? historical.sourceNumber : null,
     edition: typeof metadata.edition === "string" ? metadata.edition : "",
     researchedAt:
       typeof metadata.researchedAt === "string" ? metadata.researchedAt : "",
-    conditions:
-      typeof metadata.conditions === "string" ? metadata.conditions : "",
-    method: typeof metadata.method === "string" ? metadata.method : "",
     isStale: pair.isStale,
   };
 }
@@ -471,9 +483,10 @@ export async function exportAtlasData() {
         ...sourceCounts,
         characters: characterRows.filter(row => row.active).length,
         pairs: counts.total,
-        favored: counts.favored,
-        inconclusive: counts.inconclusive,
-        specific: counts.specific,
+        analysis: counts.inAnalysis,
+        research: counts.inResearch,
+        individualWinners: counts.individualWinners,
+        specialOutcomes: counts.specialOutcomes,
         stale: counts.stale,
       },
       pairs: pairPayloads,
