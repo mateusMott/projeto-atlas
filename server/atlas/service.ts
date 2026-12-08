@@ -8,8 +8,10 @@ import {
 } from "../../drizzle/schema";
 import { getDb } from "../db";
 
-export const ATLAS_SEED_VERSION = "atlas-2026-12-07.1";
-const PREVIOUS_ATLAS_SEED_VERSION = "atlas-2026-09-18.1";
+export const ATLAS_SEED_VERSION = "atlas-2026-12-07.2";
+const PREVIOUS_ATLAS_SEED_VERSION = "atlas-2026-12-07.1";
+const LEGACY_ATLAS_SEED_VERSION = "atlas-2026-09-18.1";
+const RESEARCHED_OVERRIDE_PAIR_KEY = "azathoth|eru-iluvatar";
 const STATE_KEY = "atlas";
 const INSERT_BATCH_SIZE = 100;
 
@@ -163,14 +165,42 @@ export async function ensureAtlasSeed(): Promise<void> {
     const currentState = stateRows[0];
     if (currentState?.initializedAt) {
       if (currentState.seedVersion === ATLAS_SEED_VERSION) return;
-      if (currentState.seedVersion !== PREVIOUS_ATLAS_SEED_VERSION) return;
+      if (
+        currentState.seedVersion !== PREVIOUS_ATLAS_SEED_VERSION &&
+        currentState.seedVersion !== LEGACY_ATLAS_SEED_VERSION
+      ) return;
 
       const pairRows = buildResearchRows(source.research);
-      await tx.delete(atlasResearchPairs);
-      for (let offset = 0; offset < pairRows.length; offset += INSERT_BATCH_SIZE) {
+      if (currentState.seedVersion === LEGACY_ATLAS_SEED_VERSION) {
+        await tx.delete(atlasResearchPairs);
+        for (let offset = 0; offset < pairRows.length; offset += INSERT_BATCH_SIZE) {
+          await tx
+            .insert(atlasResearchPairs)
+            .values(pairRows.slice(offset, offset + INSERT_BATCH_SIZE));
+        }
+      } else {
+        const revisedPair = source.research.pairs[RESEARCHED_OVERRIDE_PAIR_KEY];
+        if (revisedPair?.status !== "analysis" || revisedPair.winnerId !== "eru-iluvatar") {
+          throw new Error("The researched Azathoth/Eru Ilúvatar outcome is missing from the current source");
+        }
+        const [existingPair] = await tx
+          .select({ pairKey: atlasResearchPairs.pairKey })
+          .from(atlasResearchPairs)
+          .where(eq(atlasResearchPairs.pairKey, RESEARCHED_OVERRIDE_PAIR_KEY))
+          .limit(1);
+        if (!existingPair) {
+          throw new Error("The existing Azathoth/Eru Ilúvatar pair is missing; refusing a partial seed update");
+        }
         await tx
-          .insert(atlasResearchPairs)
-          .values(pairRows.slice(offset, offset + INSERT_BATCH_SIZE));
+          .update(atlasResearchPairs)
+          .set({
+            status: revisedPair.status,
+            winnerId: revisedPair.winnerId,
+            isStale: false,
+            specific: false,
+            payload: revisedPair,
+          })
+          .where(eq(atlasResearchPairs.pairKey, RESEARCHED_OVERRIDE_PAIR_KEY));
       }
       await tx
         .update(atlasState)

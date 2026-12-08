@@ -8,7 +8,7 @@ Recriação responsiva do Atlas original, com ranking por tiers, fichas pesquis�
 - Ranking nos tiers S, A, B, C e D; busca por nome, aliases e conteúdo da ficha; filtros por universo. Na comparação, é possível buscar por nome, alias ou conteúdo da ficha, ignorando acentos e maiúsculas, e navegar pelas sugestões com o teclado.
 - Fichas com atributos, poderes, fraquezas, observações, fontes e ampliação de imagem.
 - Comparação sem pontuação automática e sem chamadas a serviços de IA; os confrontos do PDF mostram o vencedor revisado e “Em Analise”, sem explicação, e os demais mostram “Em Pesquisa” com as fichas lado a lado. A marca em cubo aparece no cabeçalho, favicon e Apple touch icon.
-- **1.431 pares**: 395 do PDF (78 Marvel, 276 DC, 21 Anime, 10 SCP e 10 Outros), dos quais 391 têm vencedor individual e quatro preservam desfechos sem vencedor; os outros 1.036 estão “Em Pesquisa”.
+- **1.431 pares**: 395 do PDF (78 Marvel, 276 DC, 21 Anime, 10 SCP e 10 Outros), dos quais 392 têm vencedor individual e três preservam desfechos sem vencedor; os outros 1.036 estão “Em Pesquisa”. O par Azathoth vs Eru Ilúvatar foi decidido por pesquisa posterior, a pedido do usuário.
 - Login via Manus OAuth. Apenas a conta cujo e-mail está configurado como administrador pode editar o catálogo; as alterações são persistidas no banco gerenciado e compartilhadas entre dispositivos.
 
 ## Desenvolvimento
@@ -37,7 +37,7 @@ Não inclua `.env`, tokens ou credenciais em commits. A exportação administrat
 
 ## Persistência e carga inicial
 
-As tabelas Atlas são criadas pelas migrations em `drizzle/`. Na primeira consulta ao catálogo, o seed versionado carrega `data/atlas/catalog.json` e `data/atlas/research.json` em uma única transação. Na transição da edição anterior para `atlas-2026-12-07.1`, a atualização substitui somente `atlas_research_pairs` e os metadados da pesquisa; não atualiza nem exclui fichas de `atlas_characters`. Após a migração, novos reinícios não repetem a substituição. A inicialização inicial também é idempotente e não sobrescreve uma base já preenchida.
+As tabelas Atlas são criadas pelas migrations em `drizzle/`. Na primeira consulta ao catálogo, o seed versionado carrega `data/atlas/catalog.json` e `data/atlas/research.json` em uma única transação. A transição da edição legada para `atlas-2026-12-07.2` atualiza os confrontos e metadados sem tocar nas fichas. Se a versão `atlas-2026-12-07.1` já estiver ativa, somente o par Azathoth vs Eru Ilúvatar é revisado; os demais confrontos e todas as fichas são preservados. Essas atualizações são versionadas e não se repetem nos reinícios. A inicialização inicial é idempotente e não sobrescreve uma base já preenchida.
 
 O banco gerenciado é compartilhado entre desenvolvimento e produção; qualquer escrita de teste também afeta os dados persistidos. Use consultas somente de leitura para verificações de contagem.
 

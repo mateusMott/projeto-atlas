@@ -1,15 +1,15 @@
 {
   "schema": 2,
-  "edition": "2026-12-07.1",
+  "edition": "2026-12-07.2",
   "researchedAt": "2026-12-07",
   "conditions": "Resultados importados do PDF fornecido pelo usuário; duelos da mesma categoria/universo conforme as tabelas do documento.",
-  "method": "Para os 395 pares do PDF, somente a coluna ‘Vencedor revisado’ é considerada; ‘Resultado anterior’ é ignorada. Não são geradas explicações. Quando a célula não identifica individualmente um dos dois personagens, o texto original é preservado sem inventar vencedor. Os outros 1.036 pares ficam em pesquisa.",
+  "method": "Para os 395 pares do PDF, a coluna ‘Vencedor revisado’ é usada e ‘Resultado anterior’ é ignorada. Por solicitação posterior do usuário, o desfecho aberto da linha 0402 foi substituído pelo vencedor pesquisado Eru Ilúvatar; o texto bruto continua preservado em sourceOutcome. Os outros três desfechos sem vencedor individual permanecem literais. Não são geradas explicações e os outros 1.036 pares ficam em pesquisa.",
   "counts": {
     "characters": 54,
     "pairs": 1431,
     "analysis": 395,
-    "individualWinners": 391,
-    "specialOutcomes": 4,
+    "individualWinners": 392,
+    "specialOutcomes": 3,
     "research": 1036,
     "pdfRowsByCategory": {
       "Marvel": 78,
@@ -5417,8 +5417,7 @@
         "eru-iluvatar"
       ],
       "status": "analysis",
-      "winnerId": null,
-      "resultLabel": "voce que escolhe manus",
+      "winnerId": "eru-iluvatar",
       "source": "pdf",
       "sourceFile": "AtlasPersonagens—Confrontosporcategoria.pdf",
       "sourceNumber": "0402",

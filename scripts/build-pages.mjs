@@ -35,8 +35,8 @@ if (
   pdfRows.length !== 395 ||
   counts.analysis !== 395 ||
   counts.research !== 1036 ||
-  counts.individualWinners !== 391 ||
-  counts.specialOutcomes !== 4 ||
+  counts.individualWinners !== 392 ||
+  counts.specialOutcomes !== 3 ||
   JSON.stringify(categoryCounts) !== JSON.stringify(expectedCategories)
 ) {
   throw new Error(`O snapshot do Atlas tem contagens inválidas: ${JSON.stringify({ characters: catalog.length, pairs: pairValues.length, pdfRows: pdfRows.length, ...counts, categoryCounts })}`);

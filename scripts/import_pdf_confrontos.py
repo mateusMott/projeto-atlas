@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "data/atlas/catalog.json"
 SOURCE_PATH = ROOT / "data/atlas/pdf-confrontos.json"
 OUTPUT_PATH = ROOT / "data/atlas/research.json"
-EDITION = "2026-12-07.1"
+EDITION = "2026-12-07.2"
 PDF_FILENAME = "AtlasPersonagens—Confrontosporcategoria.pdf"
 
 # Source display names that intentionally differ from the preserved character sheets.
@@ -35,7 +35,13 @@ EXPECTED_CATEGORY_COUNTS = {
     "SCP": 10,
     "Outros": 10,
 }
-EXPECTED_SPECIAL_ROWS = {"0267", "1213", "1148", "0402"}
+EXPECTED_SPECIAL_ROWS = {"0267", "1213", "1148"}
+RESEARCHED_WINNER_OVERRIDES = {
+    "0402": {
+        "sourceOutcome": "voce que escolhe manus",
+        "winnerId": "eru-iluvatar",
+    },
+}
 
 
 def key(value: str) -> str:
@@ -111,6 +117,11 @@ def main() -> None:
         outcome = re.sub(r"^[CIR]\s*[·•]\s*", "", raw_outcome, flags=re.IGNORECASE).strip()
         outcome = outcome.rstrip("|").strip()
         winner_id = resolve(outcome)
+        researched_override = RESEARCHED_WINNER_OVERRIDES.get(number)
+        if researched_override is not None:
+            if raw_outcome != researched_override["sourceOutcome"] or winner_id is not None:
+                raise SystemExit(f"A exceção pesquisada da linha {number} não corresponde à fonte bruta.")
+            winner_id = researched_override["winnerId"]
         if winner_id is not None and winner_id not in fighter_ids:
             raise SystemExit(
                 f"O resultado da linha {number} mapeia para uma ficha que não participa: {raw_outcome!r}."
@@ -124,7 +135,11 @@ def main() -> None:
             "fighters": [first_id, second_id],
             "status": "analysis",
             "winnerId": winner_id,
-            "resultLabel": raw_outcome if winner_id is None else None,
+            **(
+                {}
+                if number in RESEARCHED_WINNER_OVERRIDES
+                else {"resultLabel": raw_outcome if winner_id is None else None}
+            ),
             "source": "pdf",
             "sourceFile": PDF_FILENAME,
             "sourceNumber": number,
@@ -138,8 +153,8 @@ def main() -> None:
         raise SystemExit(f"Contagem de categorias divergente: {dict(category_counts)}")
     if special_rows != EXPECTED_SPECIAL_ROWS:
         raise SystemExit(f"Desfechos sem vencedor inesperados: {sorted(special_rows)}")
-    if winners != 391:
-        raise SystemExit(f"Esperados 391 vencedores individuais; encontrados {winners}.")
+    if winners != 392:
+        raise SystemExit(f"Esperados 392 vencedores individuais; encontrados {winners}.")
 
     for first, second in itertools.combinations(sorted(by_id), 2):
         pair_key = f"{first}|{second}"
@@ -163,7 +178,7 @@ def main() -> None:
         "edition": EDITION,
         "researchedAt": "2026-12-07",
         "conditions": "Resultados importados do PDF fornecido pelo usuário; duelos da mesma categoria/universo conforme as tabelas do documento.",
-        "method": "Para os 395 pares do PDF, somente a coluna ‘Vencedor revisado’ é considerada; ‘Resultado anterior’ é ignorada. Não são geradas explicações. Quando a célula não identifica individualmente um dos dois personagens, o texto original é preservado sem inventar vencedor. Os outros 1.036 pares ficam em pesquisa.",
+        "method": "Para os 395 pares do PDF, a coluna ‘Vencedor revisado’ é usada e ‘Resultado anterior’ é ignorada. Por solicitação posterior do usuário, o desfecho aberto da linha 0402 foi substituído pelo vencedor pesquisado Eru Ilúvatar; o texto bruto continua preservado em sourceOutcome. Os outros três desfechos sem vencedor individual permanecem literais. Não são geradas explicações e os outros 1.036 pares ficam em pesquisa.",
         "counts": {
             "characters": 54,
             "pairs": 1431,
