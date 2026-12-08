@@ -1,6 +1,7 @@
 import { trpc } from "@/lib/trpc";
-import { AlertTriangle, Download, FilePlus2, LoaderCircle, Save, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { AlertTriangle, BookOpen, Download, FilePlus2, LoaderCircle, Save, Search, ShieldCheck, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { CatalogDialog } from "./CatalogDialog";
 import type { AtlasCharacter, CatalogResponse, ResearchCounts, ResearchInfo } from "./types";
 import { displayValue, makeCharacterId, searchText, tierLabel } from "./utils";
 
@@ -24,6 +25,7 @@ export function AdminPanel({ catalog }: { catalog: CatalogResponse | undefined }
   const [filter, setFilter] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [draft, setDraft] = useState<AtlasCharacter | null>(null);
+  const [catalogDialogOpen, setCatalogDialogOpen] = useState(false);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
   const [mentalidadeText, setMentalidadeText] = useState("");
@@ -81,13 +83,13 @@ export function AdminPanel({ catalog }: { catalog: CatalogResponse | undefined }
 
   return <section className="admin-view" aria-labelledby="admin-title">
     <div className="section-kicker"><span>03 / ACESSO RESTRITO</span><span><ShieldCheck size={13} /> SESSÃO DE ADMINISTRADOR</span></div>
-    <div className="section-title-row"><div><h1 id="admin-title">Administração</h1><p>Gerencie as fichas e acompanhe a cobertura do arquivo.</p></div><button className="outline-action" type="button" onClick={exportData} disabled={exportQuery.isLoading}><Download size={16} />{exportQuery.isLoading ? "Preparando…" : "Exportar JSON"}</button></div>
+    <div className="section-title-row admin-title-row"><div><h1 id="admin-title">Administração</h1><p>Crie fichas, selecione personagens para editar ou remova fichas existentes.</p></div><div className="admin-page-actions"><button className="outline-action" type="button" onClick={() => setCatalogDialogOpen(true)}><BookOpen size={15} />Catálogo</button><button className="outline-action" type="button" onClick={newCharacter}><FilePlus2 size={15} />Novo personagem</button><button className="outline-action" type="button" onClick={exportData} disabled={exportQuery.isLoading}><Download size={15} />{exportQuery.isLoading ? "Preparando…" : "Exportar JSON"}</button></div></div>
     {dashboard.isLoading && <div className="loading-panel"><LoaderCircle className="spin" size={20} /> Carregando painel administrativo…</div>}
     {dashboard.isError && <div className="inline-alert error" role="alert">Não foi possível carregar o painel{dashboard.error?.message ? `: ${dashboard.error.message}` : "."}</div>}
     {counts && <div className="admin-metrics"><Metric label="PERSONAGENS" value={dashboard.data?.characters.length ?? 54} /><Metric label="PARES NO ARQUIVO" value={counts.total} /><Metric label="EM ANÁLISE" value={counts.inAnalysis} accent /><Metric label="VENCEDOR INDIVIDUAL" value={counts.individualWinners} /><Metric label="SEM VENCEDOR INDIVIDUAL" value={counts.specialOutcomes} /><Metric label="EM PESQUISA" value={counts.inResearch} /></div>}
     {info && <p className="admin-edition">Pesquisa {displayValue(info.edition)} · {displayValue(info.researchedAt)}</p>}
     <div className="admin-workspace">
-      <aside className="admin-list-panel"><div className="admin-list-head"><div><small>CATÁLOGO</small><strong>{characters.length} fichas</strong></div><button className="new-character-button" type="button" onClick={newCharacter}><FilePlus2 size={15} /> Novo</button></div>
+      <aside className="admin-list-panel"><div className="admin-list-head"><div><small>FICHAS · CLIQUE PARA EDITAR</small><strong>{characters.length} fichas</strong></div></div>
         <label className="admin-search"><Search size={16} /><input type="search" value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Buscar no catálogo" aria-label="Buscar personagem para editar" /></label>
         <div className="admin-character-list">{list.map((character) => <button key={character.id} type="button" className={`admin-character-row ${selectedId === character.id ? "selected" : ""}`} onClick={() => beginEdit(character)}><span className="admin-list-avatar">{character.name.slice(0, 1).toUpperCase()}</span><span><strong>{character.name}</strong><small>{character.universe} · {character.ranked ? `Tier ${tierLabel(character.tier)}` : "Fora do ranking"}</small></span></button>)}
           {!list.length && <div className="admin-list-empty">Nenhum personagem encontrado.</div>}</div>
@@ -122,5 +124,6 @@ export function AdminPanel({ catalog }: { catalog: CatalogResponse | undefined }
         </form>}
       </div>
     </div>
+    <CatalogDialog open={catalogDialogOpen} onOpenChange={setCatalogDialogOpen} characters={characters} isLoading={dashboard.isLoading && characters.length === 0} isError={dashboard.isError && characters.length === 0} />
   </section>;
 }

@@ -1,4 +1,4 @@
-import { BookOpen, CircleUserRound, LogOut, Shield, Swords, Trophy } from "lucide-react";
+import { CircleUserRound, LogOut, Shield, Swords, Trophy } from "lucide-react";
 import { ATLAS_MANUS_APP_URL } from "@/lib/atlasData";
 import type { ReactNode } from "react";
 
@@ -6,8 +6,6 @@ type Section = "ranking" | "compare" | "admin";
 type Props = {
   section: Section;
   onSection: (section: Section) => void;
-  catalogOpen: boolean;
-  onOpenCatalog: () => void;
   isAdmin: boolean;
   isAuthenticated: boolean;
   userLabel?: string;
@@ -20,8 +18,6 @@ type Props = {
 export function AtlasHeader({
   section,
   onSection,
-  catalogOpen,
-  onOpenCatalog,
   isAdmin,
   isAuthenticated,
   userLabel,
@@ -45,7 +41,7 @@ export function AtlasHeader({
       <div className="header-status"><span className="status-pip" /> ARQUIVO DE PERSONAGENS</div>
       <nav className="main-nav" aria-label="Navegação principal">
         {tabs.map((tab) => {
-          const active = !catalogOpen && section === tab.id;
+          const active = section === tab.id;
           return (
             <button
               type="button"
@@ -59,17 +55,6 @@ export function AtlasHeader({
             </button>
           );
         })}
-        <button
-          type="button"
-          className={`nav-tab ${catalogOpen ? "active" : ""}`}
-          onClick={onOpenCatalog}
-          aria-current={catalogOpen ? "page" : undefined}
-          aria-haspopup="dialog"
-          aria-expanded={catalogOpen}
-          aria-label="Abrir catálogo de personagens"
-        >
-          <BookOpen size={15} /><span>Catálogo</span>
-        </button>
       </nav>
       <div className="header-actions">
         {staticReadOnly ? (
