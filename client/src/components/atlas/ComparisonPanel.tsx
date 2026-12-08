@@ -122,7 +122,7 @@ export function ComparisonPanel({ characters, onOpenCharacter }: { characters: A
           : stale ? <div className="verdict-message verdict-stale"><span className="verdict-symbol">↻</span><div><h3>Parecer desatualizado</h3><p>Não há parecer atual válido para esta dupla. O registro existente aguarda revisão após mudanças nas fichas.</p></div></div>
           : result.status === "analysis" ? <div className="verdict-message verdict-analysis"><div>
             <small className="verdict-result-kicker">{winner ? "VENCEDOR REVISADO" : "DESFECHO REGISTRADO"}</small>
-            <h3>{winner?.name ?? result.resultLabel ?? "Desfecho sem vencedor individual"}</h3>
+            <h3 className={winner ? "verdict-winner-name" : undefined}>{winner?.name ?? result.resultLabel ?? "Desfecho sem vencedor individual"}</h3>
             <p className="verdict-status-large">Em Analise</p>
             {result.sourceNumber && <small className="verdict-source-note">PDF · {result.sourceCategory ?? "Confrontos"} · #{result.sourceNumber}</small>}
           </div></div>
