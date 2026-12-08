@@ -56,3 +56,8 @@ As imagens e links de fonte serão reaproveitados do arquivo de referência, com
 ## Limites de entrega
 
 O banco e o login dependem do runtime Webdev/Manus ou de hospedagem compatível com o backend; GitHub Pages publica apenas os arquivos estáticos da variante de consulta e não fornece servidor OAuth/MySQL. O projeto manterá seu remoto canônico de checkpoints Manus; o código também será enviado ao repositório existente `mateusMott/projeto-atlas`, sem force-push e sem substituir conteúdo remoto. A implantação em Pages é separada da publicação Manus; somente a publicação solicitada ao Pages está incluída nesta etapa.
+
+
+## Incremento solicitado: administração e catálogo
+
+O painel Administração já contém um catálogo pesquisável, ação para criar ficha, formulário completo ao selecionar qualquer personagem, salvamento e remoção protegida pelo servidor com confirmação. Preservar esse fluxo e mantê-lo restrito ao administrador. Adicionar uma opção **Catálogo** na navegação principal para qualquer visitante; ao selecioná-la, abrir um diálogo central inspirado na captura do usuário, com contagem, nomes alfabéticos em duas colunas, botão **Copiar nomes** e botão **Fechar**. A cópia deve incluir todos os personagens ativos, um nome por linha, na mesma ordem exibida, sem depender de busca/filtros. O diálogo deve ser rolável, responsivo, acessível por teclado, fechar com Escape e informar o resultado da cópia. A variante GitHub Pages terá o catálogo e a cópia de nomes, mantendo o painel de edição como somente leitura; CRUD continua no runtime completo. As limitações de acesso das duas referências estão registradas em `docs/admin-reference-analysis.md`. Implementar o diálogo em componente próprio e testar a ordenação e a composição do texto copiado.

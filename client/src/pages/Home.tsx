@@ -4,6 +4,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { AlertTriangle, ArrowDown, ArrowUp, BookOpen, Check, Command, LoaderCircle, Search, Shield, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AdminPanel } from "@/components/atlas/AdminPanel";
+import { CatalogDialog } from "@/components/atlas/CatalogDialog";
 import { AtlasHeader } from "@/components/atlas/AtlasHeader";
 import { CharacterCard } from "@/components/atlas/CharacterCard";
 import { CharacterSheet } from "@/components/atlas/CharacterSheet";
@@ -34,6 +35,7 @@ export default function Home() {
   const [focused, setFocused] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [showAllCatalog, setShowAllCatalog] = useState(false);
+  const [catalogDialogOpen, setCatalogDialogOpen] = useState(false);
   const [selectedCharacter, setSelectedCharacter] = useState<AtlasCharacter | null>(null);
   const [authError, setAuthError] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -45,7 +47,7 @@ export default function Home() {
   const normalizedSearch = normalizeSearch(search.trim());
   const filtered = useMemo(() => characters.filter((character) => universeMatches(character.universe ?? "", universe) && (!normalizedSearch || searchText(character).includes(normalizedSearch))), [characters, universe, normalizedSearch]);
   const suggestions = useMemo(() => normalizedSearch ? characters.filter((character) => universeMatches(character.universe ?? "", universe) && searchText(character).includes(normalizedSearch)).slice(0, 8) : [], [characters, universe, normalizedSearch]);
-  const focusSearch = useCallback(() => { setSection("ranking"); window.setTimeout(() => searchRef.current?.focus(), 30); }, []);
+  const focusSearch = useCallback(() => { setCatalogDialogOpen(false); setSection("ranking"); window.setTimeout(() => searchRef.current?.focus(), 30); }, [setCatalogDialogOpen]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -65,11 +67,11 @@ export default function Home() {
 
   const goLogin = () => { setAuthError(""); if (IS_ATLAS_STATIC) { setAuthError("O login Manus e as permissões administrativas estão disponíveis no Atlas completo."); return; } try { startLogin(); } catch (error) { setAuthError(error instanceof Error ? error.message : "O login não está configurado neste ambiente."); } };
   const logout = async () => { try { await session.logout(); } catch (error) { setAuthError(error instanceof Error ? error.message : "Não foi possível sair da conta."); } };
-  const openSection = (next: Section) => { setSection(next); if (next !== "ranking") { setFocused(false); setSearch(""); } };
+  const openSection = (next: Section) => { setCatalogDialogOpen(false); setSection(next); if (next !== "ranking") { setFocused(false); setSearch(""); } };
 
   return <div className="atlas-shell" id="top">
     <div className="ambient-glow ambient-green" /><div className="ambient-glow ambient-blue" />
-    <AtlasHeader section={section} onSection={openSection} isAdmin={isAdmin} isAuthenticated={isAuthenticated} userLabel={session.user?.name || session.user?.email} onLogin={goLogin} onLogout={logout} logoutBusy={session.loading} staticReadOnly={IS_ATLAS_STATIC} />
+    <AtlasHeader section={section} onSection={openSection} catalogOpen={catalogDialogOpen} onOpenCatalog={() => setCatalogDialogOpen(true)} isAdmin={isAdmin} isAuthenticated={isAuthenticated} userLabel={session.user?.name || session.user?.email} onLogin={goLogin} onLogout={logout} logoutBusy={session.loading} staticReadOnly={IS_ATLAS_STATIC} />
     <main className="atlas-main">
       {IS_ATLAS_STATIC && <div className="static-mode-banner" role="status"><strong>Versão pública somente leitura</strong><span>Conteúdo estático do repositório. Para entrar com Manus e editar o catálogo, abra o Atlas completo.</span></div>}
       {section === "ranking" && <>
@@ -109,6 +111,7 @@ export default function Home() {
       {authError && section !== "admin" && <div className="toast-error" role="alert">{authError}<button type="button" onClick={() => setAuthError("")} aria-label="Fechar"><X size={15} /></button></div>}
     </main>
     <footer className="atlas-footer"><a className="footer-brand" href="#top">ATLAS<span>.</span></a><span>PODER ALÉM DAS ESCALAS.</span><span>ARQUIVO DE REFERÊNCIA · {catalog?.researchInfo.edition ?? ""}</span></footer>
+    <CatalogDialog open={catalogDialogOpen} onOpenChange={setCatalogDialogOpen} characters={characters} isLoading={catalogQuery.isLoading} isError={catalogQuery.isError} />
     <CharacterSheet character={selectedCharacter} onClose={() => setSelectedCharacter(null)} />
   </div>;
 }
