@@ -123,6 +123,7 @@ export function ComparisonPanel({ characters, onOpenCharacter }: { characters: A
           : result.status === "analysis" ? <div className="verdict-message verdict-analysis"><div>
             <small className="verdict-result-kicker">{winner ? "VENCEDOR REVISADO" : "DESFECHO REGISTRADO"}</small>
             <h3 className={winner ? "verdict-winner-name" : undefined}>{winner?.name ?? result.resultLabel ?? "Desfecho sem vencedor individual"}</h3>
+            <small className="verdict-analysis-label">STATUS DA ANÁLISE</small>
             <p className="verdict-status-large">Em Analise</p>
             {result.sourceNumber && <small className="verdict-source-note">PDF · {result.sourceCategory ?? "Confrontos"} · #{result.sourceNumber}</small>}
           </div></div>

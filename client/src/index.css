@@ -289,6 +289,8 @@ kbd { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; bor
 .verdict-message h3 { margin: 2px 0 5px; color: #eaf0e7; font: 700 19px var(--atlas-font-display); }
 .verdict-result-kicker { display: block; margin-bottom: 5px; color: #9bb87d; font-size: 9px; font-weight: 800; letter-spacing: .15em; }
 .verdict-message h3.verdict-winner-name { margin: 0 0 2px; color: #f3f6ef; font: 800 clamp(30px, 4vw, 40px)/1.05 var(--atlas-font-display); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.verdict-analysis-label { display: block; margin: 8px 0 0; color: #9bb87d; font: 800 12px/1.2 var(--atlas-font-display); letter-spacing: .12em; }
+.verdict-analysis-label + .verdict-status-large { margin-top: 4px !important; }
 .verdict-status-large { margin: 8px 0 0 !important; color: var(--atlas-green) !important; font: 800 clamp(28px, 4vw, 40px)/1.05 var(--atlas-font-display) !important; letter-spacing: -.035em; }
 .verdict-source-note { display: block; margin-top: 9px; color: var(--atlas-muted); font-size: 10px; }
 .verdict-research { align-items: center; min-height: 76px; }
