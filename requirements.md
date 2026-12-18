@@ -3,8 +3,8 @@
 ## Fichas e versões consideradas
 
 - O catálogo mantém as 54 fichas existentes e exibe o campo “Versão considerada” a partir de `profile.version`.
-- Nesta atualização, preencher 45 fichas com somente a descrição entre parênteses do anexo fornecido pelo usuário. Para A Morte (Marvel), prevalece a correção posterior do usuário: “Mistress Death em sua plenitude como personificação cósmica da morte, em The Thanos Imperative #6”. Não incluir URLs, referências, citações ou nomes de sites nesse campo.
-- Manter sem versão: Beyonder, Darkseid, Espectro, Feiticeira Escarlate, Sonho dos Perpétuos, Sr. Creepypasta, Superman, Tribunal Vivo e Yaldabaoth.
+- Nesta atualização, preencher 53 fichas com somente as descrições fornecidas pelo usuário entre parênteses, sem URLs, referências, citações ou nomes de sites. Para A Morte (Marvel), prevalece a correção posterior: “Mistress Death em sua plenitude como personificação cósmica da morte, em The Thanos Imperative #6”. Para os oito nomes restantes enviados posteriormente, usar exatamente os textos informados no pedido de 18/12/2026.
+- Manter sem versão apenas Sr. Creepypasta, que o usuário informou ainda estar pendente.
 - Preservar todos os demais campos e fontes já existentes nas fichas; não criar, remover ou renomear personagens.
 
 ## Confrontos
